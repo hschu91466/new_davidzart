@@ -1,7 +1,34 @@
+# Not part of the project
 @DO NOT INCLUDE/
+style-old.css
+
+# Secrets
 .env
 .env.*
+
+# PHP packages
+/vendor/
+
+# Logs (keep the folder, ignore the files)
+/app/logs/*
+!/app/logs/.gitkeep
+*.log
+
+# Node and Vite
 node_modules/
 dist/
-style-old.css
-vendor/
+dist-ssr/
+.vite/
+*.local
+
+# Vite build output in the web root (uncomment in Step 3)
+# /public/assets/
+# /public/index.html
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.sw?
