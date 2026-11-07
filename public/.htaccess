@@ -1,44 +1,33 @@
-# --- Enable rewriting ---
+# Local Apache (XAMPP) only. nginx on the server ignores this file;
+
+# the same rules live in the nginx server block.
+
+DirectoryIndex index.html
 
 RewriteEngine On
 
-# --- Serve existing files and directories as-is ---
+# Block dotfiles (.env, .git, .htaccess), except .well-known
 
-# (Prevents rewriting for real files, images, CSS, JS, etc.)
+<FilesMatch "^\.(?!well-known)">
+Require all denied
+</FilesMatch>
+
+# Real files and folders are served as-is (built assets, API scripts)
 
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
-# Pretty API → PHP shim
+# API requests never fall through to React
 
-RewriteRule ^api/gallery-images$ api/gallery-images.php [L,QSA]
+RewriteRule ^api/ - [L]
 
-# --- Pretty URL for galleries ---
+# Everything else is a React route
 
-# /galleries/<slug> -> /gallery.php?slug=<slug>
+RewriteRule ^ index.html [L]
 
-RewriteRule ^galleries/([^/]+)/?$ gallery.php?slug=$1 [L,QSA]
-
-# (Optional) Force a trailing slash on /galleries to avoid 404 at /galleries
-
-# Uncomment if you want /galleries to redirect to /galleries/
-
-# RewriteRule ^galleries$ galleries/ [R=301,L]
-
-# --- (Optional) Security hardening ---
-
-# Block access to dotfiles like .env, .git, .htaccess (except this file)
-
-<FilesMatch "^\.(?!well-known/)">
-Require all denied
-</FilesMatch>
-
-# --- (Optional) Set a default index if you rely on index.php ---
-
-# DirectoryIndex index.php
+# Upload limits (XAMPP's mod_php; the server uses .user.ini)
 
 php_value upload_max_filesize 20M
 php_value post_max_size 25M
-
 LimitRequestBody 26214400

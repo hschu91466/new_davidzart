@@ -6,24 +6,18 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      // ✅ API calls
       "/api": {
         target: "http://localhost",
         changeOrigin: true,
         rewrite: (path) =>
           path.replace(/^\/api/, "/Sites/production/davidschu_new/public/api"),
       },
-
-      // ✅ CSS, images, JS (anything under /assets)
-      "/assets": {
-        target: "http://localhost",
-        changeOrigin: true,
-        rewrite: (path) =>
-          path.replace(
-            /^\/assets/,
-            "/Sites/production/davidschu_new/public/assets",
-          ),
-      },
     },
+  },
+  build: {
+    // Build straight into the web root, next to api/
+    outDir: "../public",
+    // Never empty public/; it holds api/, .htaccess, and .user.ini
+    emptyOutDir: false,
   },
 });

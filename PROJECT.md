@@ -397,7 +397,7 @@ php -S localhost:8000 -t public/
 # Configure virtual host to point to public/
 
 # 6. Build React (if using bundler)
-cd public/react
+cd frontend
 npm install
 npm run dev  # or npm run build
 ```
@@ -406,7 +406,7 @@ npm run dev  # or npm run build
 
 ## 📝 Notes & Known Issues
 
-- **React Hot Reload:** If using Vite/similar, configure HMR in `public/react/config.js`
+- **React Hot Reload:** If using Vite/similar, configure HMR in `frontend/vite.config.js`
 - **CORS:** If React on different port, ensure PHP sends correct headers
 - **Session Domain:** Verify `.env` session settings match deployment domain
 - **Image Paths:** `build_image_url()` uses `CDN_BASE` from config—update for production
