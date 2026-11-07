@@ -1,0 +1,25 @@
+.logo-link {
+  text-decoration: none;
+}
+.text-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: Georgia, serif;
+  line-height: 1.2;
+}
+
+.text-logo-name {
+  font-size: 1.75rem;
+  letter-spacing: 0.15em;
+  color: var(--color-surface);
+  text-transform: uppercase;
+}
+
+.text-logo-tagline {
+  font-size: 1.1rem;
+  letter-spacing: 0.3em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
