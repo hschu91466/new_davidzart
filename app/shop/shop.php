@@ -4,28 +4,47 @@ declare(strict_types=1);
 
 /*
  * SHOP MODULE LOADER
- * Loaded once from bootstrap.php. Loads every shop class and
- * provides the shop's global helper functions.
+ * Loaded once from bootstrap.php. If any shop file is missing, the
+ * error is logged and the shop stays closed; the rest of the site
+ * keeps working.
  */
 
-require_once __DIR__ . '/models/OrderModel.php';
-require_once __DIR__ . '/models/OrderItemModel.php';
-require_once __DIR__ . '/services/PaymentService.php';
-require_once __DIR__ . '/ShopFields.php';
-require_once __DIR__ . '/controllers/OrderController.php';
-require_once __DIR__ . '/models/ShopSettingModel.php';
-require_once __DIR__ . '/controllers/ShopSettingsController.php';
+$shopFiles = [
+    __DIR__ . '/models/OrderModel.php',
+    __DIR__ . '/models/OrderItemModel.php',
+    __DIR__ . '/models/ShopSettingModel.php',
+    __DIR__ . '/services/PaymentService.php',
+    __DIR__ . '/ShopFields.php',
+    __DIR__ . '/controllers/OrderController.php',
+    __DIR__ . '/controllers/ShopSettingsController.php',
+];
+
+$shopMissing = [];
+
+foreach ($shopFiles as $shopFile) {
+    if (is_file($shopFile)) {
+        require_once $shopFile;
+    } else {
+        $shopMissing[] = basename($shopFile);
+    }
+}
+
+if ($shopMissing) {
+    error_log('Shop module: missing ' . implode(', ', $shopMissing) . ' (shop disabled)');
+}
+
+define('SHOP_READY', empty($shopMissing));
+
 /*
  * Master switch from .env: is the shop allowed on this site at all?
  */
 function shop_allowed(): bool
 {
-    return ($_ENV['SHOP_ENABLED'] ?? 'false') === 'true';
+    return SHOP_READY && ($_ENV['SHOP_ENABLED'] ?? 'false') === 'true';
 }
 
 /*
  * The database connection the shop uses for its settings.
- * Set once by this loader from bootstrap's $pdo.
  */
 function shop_pdo(?PDO $set = null): ?PDO
 {
@@ -39,8 +58,8 @@ function shop_pdo(?PDO $set = null): ?PDO
 }
 
 /*
- * Can visitors buy right now? Requires both the .env master switch
- * and the admin's store open setting. Read once per request.
+ * Can visitors buy right now? Requires the .env master switch and
+ * the admin's store open setting. Read once per request.
  */
 function shop_enabled(): bool
 {
@@ -65,15 +84,21 @@ function shop_enabled(): bool
     return $enabled;
 }
 
+/*
+ * Item types this site sells, from items.php.
+ */
 function shop_item_types(): array
 {
     static $types = null;
 
     if ($types === null) {
-        $types = require __DIR__ . '/items.php';
+        $file = __DIR__ . '/items.php';
+        $types = (SHOP_READY && is_file($file)) ? require $file : [];
     }
 
     return $types;
 }
 
 shop_pdo($pdo ?? null);
+
+unset($shopFiles, $shopFile, $shopMissing);
