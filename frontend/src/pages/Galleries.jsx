@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import GalleryGrid from "../components/galleries/GalleryGrid";
-import { BASE_URL, CDN_BASE } from "../config";
+import { getGalleries } from "../services/galleries";
 
 function Galleries() {
   const [galleries, setGalleries] = useState([]);
@@ -10,19 +10,19 @@ function Galleries() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch(`${BASE_URL}/api/galleries.php?format=json`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch galleries");
-        return res.json();
-      })
-      .then((data) => {
-        setGalleries(data.galleries || []);
+    const loadGalleries = async () => {
+      try {
+        const res = await getGalleries();
+        setGalleries(res.data.galleries || []);
+      } catch (err) {
+        console.error("Error loading galleries:", err);
+        setError("Unable to load galleries.");
+      } finally {
         setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
+      }
+    };
+
+    loadGalleries();
   }, []);
 
   if (loading)
