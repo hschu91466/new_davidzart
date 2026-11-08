@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BASE_URL } from "../../config";
+import { changePassword } from "../../services/auth";
 
 const ChangePassword = () => {
   const [form, setForm] = useState({
@@ -72,21 +72,14 @@ const ChangePassword = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${BASE_URL}/api/auth/change-password.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          currentPassword: form.currentPassword,
-          newPassword: form.newPassword,
-        }),
+      const res = await changePassword({
+        currentPassword: form.currentPassword,
+        newPassword: form.newPassword,
       });
 
-      const data = await response.json();
+      const data = res.data;
 
-      if (response.ok && data.ok) {
+      if (data.ok) {
         setForm({
           currentPassword: "",
           newPassword: "",
@@ -105,7 +98,12 @@ const ChangePassword = () => {
       }
     } catch (error) {
       console.error("Change password error:", error);
-      setError("Something went wrong");
+      const data = error.response?.data;
+      if (data?.errors) {
+        setError(data.errors.join(", "));
+      } else {
+        setError(data?.error || "Something went wrong");
+      }
     } finally {
       setLoading(false);
     }

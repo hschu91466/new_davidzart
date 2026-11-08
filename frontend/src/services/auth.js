@@ -12,3 +12,7 @@ export const getSession = async () => {
   const res = await axios.get("/api/auth/me.php");
   return res.data;
 };
+
+export const changePassword = (data) => {
+  return axios.post("/api/auth/change-password.php", data);
+};
