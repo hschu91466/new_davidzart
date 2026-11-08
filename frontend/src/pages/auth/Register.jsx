@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BASE_URL } from "../../config";
+import { register } from "../../services/auth";
 
 const Register = () => {
   const [form, setForm] = useState({
@@ -78,24 +78,17 @@ const Register = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${BASE_URL}/api/auth/register.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          first_name: form.first_name,
-          last_name: form.last_name,
-          email: form.email,
-          password: form.password,
-          confirmPassword: form.confirmPassword,
-        }),
+      const res = await register({
+        first_name: form.first_name,
+        last_name: form.last_name,
+        email: form.email,
+        password: form.password,
+        confirmPassword: form.confirmPassword,
       });
 
-      const data = await response.json();
+      const data = res.data;
 
-      if (response.ok && data.ok) {
+      if (data.ok) {
         setForm({
           first_name: "",
           last_name: "",
@@ -115,7 +108,12 @@ const Register = () => {
       }
     } catch (error) {
       console.error("Register error:", error);
-      setError("Something went wrong");
+      const data = error.response?.data;
+      if (data?.errors) {
+        setError(data.errors.join(", "));
+      } else {
+        setError(data?.error || "Something went wrong");
+      }
     } finally {
       setLoading(false);
     }

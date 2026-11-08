@@ -16,3 +16,7 @@ export const getSession = async () => {
 export const changePassword = (data) => {
   return axios.post("/api/auth/change-password.php", data);
 };
+
+export const register = (data) => {
+  return axios.post("/api/auth/register.php", data);
+};
