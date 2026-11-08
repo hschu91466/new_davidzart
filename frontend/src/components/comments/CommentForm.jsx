@@ -1,6 +1,6 @@
 import { useState, useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
-import { BASE_URL, CDN_BASE } from "../../config";
+import { createComment } from "../../services/comments";
 
 const CommentForm = ({ contentId, onSuccess }) => {
   const { user } = useContext(AuthContext);
@@ -20,47 +20,34 @@ const CommentForm = ({ contentId, onSuccess }) => {
     setMessage("");
 
     try {
-      const response = await fetch(`${BASE_URL}/api/comments/create.php`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          content_id: contentId,
-          content_type: "image",
-          name: user ? user.name : `${firstName} ${lastName}`.trim(),
-          email: user ? user.email : email,
-          body: comment,
-        }),
+      const res = await createComment({
+        content_id: contentId,
+        content_type: "image",
+        name: user ? user.name : `${firstName} ${lastName}`.trim(),
+        email: user ? user.email : email,
+        body: comment,
       });
 
-      const data = await response.json();
+      setMessage(
+        res.data.message ||
+          (user
+            ? "Comment posted successfully."
+            : "Comment submitted for approval."),
+      );
 
-      if (response.ok) {
-        setMessage(
-          data.message ||
-            (user
-              ? "Comment posted successfully."
-              : "Comment submitted for approval."),
-        );
+      if (!user) {
+        setFirstName("");
+        setLastName("");
+        setEmail("");
+      }
+      setComment("");
 
-        if (!user) {
-          setFirstName("");
-          setLastName("");
-          setEmail("");
-        }
-        setComment("");
-
-        if (onSuccess) {
-          onSuccess();
-        }
-      } else {
-        setMessage(data.error || "Error submitting comment.");
+      if (onSuccess) {
+        onSuccess();
       }
     } catch (error) {
       console.error("Error submitting comment.", error);
-      setMessage("Server error.");
+      setMessage(error.response?.data?.error || "Error submitting comment.");
     } finally {
       setLoading(false);
     }

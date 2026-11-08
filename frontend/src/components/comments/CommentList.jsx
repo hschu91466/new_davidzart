@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { BASE_URL, CDN_BASE } from "../../config";
+import { useEffect, useState } from "react";
+import { listComments } from "../../services/comments";
 
 const CommentList = ({ contentId }) => {
   const [comments, setComments] = useState([]);
@@ -11,14 +11,10 @@ const CommentList = ({ contentId }) => {
     const fetchComments = async () => {
       try {
         setLoading(true);
-        const response = await fetch(
-          `${BASE_URL}/api/comments/list.php?content_id=${contentId}`,
-        );
+        const res = await listComments(contentId);
 
-        const data = await response.json();
-
-        if (data.ok) {
-          setComments(data.data);
+        if (res.data.ok) {
+          setComments(res.data.data);
         }
       } catch (error) {
         console.error("Error fetching comments:", error);
