@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { BASE_URL, CDN_BASE } from "../config";
 import ImageCommentModal from "../components/comments/ImageCommentModal";
+import { getGallery } from "../services/galleries";
 import AddToCartButton from "../shop/components/AddToCartButton"; //Shop
 
 function GalleryDetail() {
@@ -15,13 +15,16 @@ function GalleryDetail() {
   const gallery = data?.gallery;
 
   useEffect(() => {
-    fetch(`${BASE_URL}/api/galleries.php?format=json&slug=${slug}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch gallery");
-        return res.json();
-      })
-      .then(setData)
-      .catch(console.error);
+    const loadGallery = async () => {
+      try {
+        const res = await getGallery(slug);
+        setData(res.data);
+      } catch (err) {
+        console.error("Error loading gallery:", err);
+      }
+    };
+
+    loadGallery();
   }, [slug]);
 
   const openLightbox = (index) => {
