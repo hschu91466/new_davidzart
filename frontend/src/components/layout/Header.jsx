@@ -1,4 +1,4 @@
-import { BASE_URL, CDN_BASE } from "../../config";
+import { CDN_BASE } from "../../config";
 import { useState, useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
