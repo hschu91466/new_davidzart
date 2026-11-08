@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { BASE_URL, CDN_BASE } from "../config";
+import { useEffect, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import { useNavigate } from "react-router-dom";
-import { getSession } from "../services/auth";
+import { getSession, logout as logoutRequest } from "../services/auth";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -33,10 +32,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await fetch(`${BASE_URL}/api/auth/logout.php`, {
-        method: "POST",
-        credentials: "include",
-      });
+      await logoutRequest();
 
       setUser(null);
       navigate("/home");
