@@ -10,7 +10,7 @@ export default defineConfig({
         target: "http://localhost",
         changeOrigin: true,
         rewrite: (path) =>
-          path.replace(/^\/api/, "/Sites/production/davidschu_new/public/api"),
+          path.replace(/^\/api/, "/Sites/production/davidzart_new/public/api"),
       },
     },
   },

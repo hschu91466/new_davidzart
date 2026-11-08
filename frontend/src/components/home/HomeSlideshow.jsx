@@ -1,5 +1,5 @@
-import { BASE_URL } from "../../config";
 import { useEffect, useState, useRef } from "react";
+import { getHomeImages } from "../../services/home";
 
 const HomeSlideshow = () => {
   const [images, setImages] = useState([]);
@@ -9,15 +9,17 @@ const HomeSlideshow = () => {
   const touchStartX = useRef(null);
 
   useEffect(() => {
-    fetch(`${BASE_URL}/api/home-images.php`)
-      .then((res) => res.json())
-      .then((data) => {
-        setImages(data.images || []);
+    const loadImages = async () => {
+      try {
+        const res = await getHomeImages();
+        setImages(res.data.images || []);
         setCurrentIndex(0);
-      })
-      .catch((err) => {
-        console.error("Error fetching slideshow images;", err);
-      });
+      } catch (err) {
+        console.error("Error fetching slideshow images:", err);
+      }
+    };
+
+    loadImages();
   }, []);
 
   useEffect(() => {
