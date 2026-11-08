@@ -1,8 +1,8 @@
-import React, { useState, useContext } from "react";
+import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { BASE_URL, CDN_BASE } from "../../config";
 import { AuthContext } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
+import { login } from "../../services/auth";
 
 const Login = () => {
   const [form, setForm] = useState({
@@ -32,21 +32,10 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${BASE_URL}/api/auth/login.php`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: form.email,
-          password: form.password,
-        }),
-      });
+      const res = await login(form.email, form.password);
+      const data = res.data;
 
-      const data = await response.json();
-
-      if (response.ok && !data.error) {
+      if (!data.error) {
         setMessage("Login successful");
         setUser(data.user);
         navigate(location.state?.from || "/home");
@@ -55,7 +44,7 @@ const Login = () => {
       }
     } catch (err) {
       console.error("Login error:", err);
-      setError("Something went wrong");
+      setError(err.response?.data?.error || "Something went wrong");
     } finally {
       setLoading(false);
     }
